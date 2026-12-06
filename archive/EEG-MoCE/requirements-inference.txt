@@ -1,0 +1,7 @@
+# Use Python 3.11 and install the PyTorch build for your host separately.
+numpy==1.26.4
+scipy==1.11.4
+pandas==3.0.5
+scikit-learn==1.6.1
+geoopt==0.5.1
+einops==0.8.2

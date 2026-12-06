@@ -1,0 +1,306 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,breaklinks]{hyperref}
+
+\definecolor{navy}{HTML}{173A54}
+\definecolor{muted}{HTML}{405968}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{EEG-MoCE \textbar\ EAV reproduction}}
+\fancyhead[R]{\small\textcolor{muted}{Research project report}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\urlstyle{same}
+\hypersetup{pdftitle={Reproducing EEG-MoCE on the EAV Dataset},
+  pdfsubject={Audited reproduction of cross-subject emotion recognition}}
+\newcommand{\figurefile}[4]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#1\linewidth,keepaspectratio]{#2}
+    \caption{#3}\label{#4}
+  \end{figure}%
+}
+
+\begin{document}
+\thispagestyle{plain}
+{\large\textcolor{muted}{RESEARCH PROJECT REPORT}\par}
+\vspace{0.45em}
+{\color{navy}\Huge\bfseries Reproducing EEG-MoCE\\[0.2em] on the EAV Dataset\par}
+\vspace{0.4em}
+{\large Cross-subject emotion recognition from EEG, speech and facial video\par}
+{\small\textcolor{muted}{2 December 2026}\par}
+\vspace{0.65em}
+\hrule
+\vspace{0.65em}
+
+\section*{Abstract}
+We studied the reproducibility of the EAV result in Zhou et al.~\cite{zhou2026}. We trained the released EEG-MoCE architecture on 42 participants and 4,200 speaking trials under two OpenFace vision conditions. Each condition completed ten subject-disjoint folds. The 5 frames-per-second (fps) scores are numerically close to the paper's Table~4 result. Exact replication remains unverified.
+
+\begin{table}[H]
+\centering
+\small
+\caption{EAV reproduction at a glance. Epoch counts exclude pilot and debug runs.}
+\label{tab:headline}
+\begin{tabularx}{\linewidth}{@{}Lcccrr@{}}
+\toprule
+EEG-MoCE result & \shortstack{Scheduled\\per fold} & \shortstack{Actual\\per fold} &
+\shortstack{Total\\epochs} & \shortstack{Balanced\\accuracy} & Macro-F1 \\
+\midrule
+Paper Table 4 (Ours) & 100 & Unreported & --- & $75.88\pm8.31$ & $75.47\pm8.66$ \\
+Our original-rate baseline & Up to 100 & 72--90 & 738 & $77.57\pm9.50$ & $77.06\pm9.69$ \\
+Our 5 fps comparison & Up to 100 & 72--73 & 721 & $\mathbf{76.67\pm9.77}$ & $\mathbf{75.87\pm10.42}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+{\small The paper describes 100 epochs and early stopping with patience 20 (p.~6). It leaves actual fold durations in epochs and the Table~4 aggregation unit unspecified. Our metrics are post-adaptation subject means $\pm$ sample standard deviations, in percent.\par}
+
+\section{Research question and scope}
+We tested emotion recognition on participants held out from training and compared the original-rate and 5 fps vision inputs. The scope is the EEG-MoCE row of EAV Table~4. ISRUC-S3, Cognitive N-back, competing models, ablations and multi-seed training fall outside the study.
+
+\figurefile{0.94}{reproduction_workflow.png}{Workflow shared by both vision conditions, from trial alignment through independent audit.}{fig:workflow}
+
+\clearpage
+\section{Dataset and preprocessing}
+\subsection{What the model sees}
+EAV is an EEG, audio and video dataset collected during emotion-eliciting conversations~\cite{lee2024}. We used the authorized EAV v3 archive~\cite{eavv3}. Its 34.7 GB download matched the published MD5. The dataset used here has 100 speaking trials per subject. Neutral, anger, calmness, sadness and happiness each contribute 20 trials per subject, or 840 trials overall. Listening trials fall outside this analysis because the speaking subset supplies all three required modalities. All 4,200 candidates in the speaking subset were retained.
+
+\subsection{How the modalities were aligned}
+A trial is identified by its subject and the leading sequence ID in the media filenames. The EEG trial and label use the corresponding sequence position. The secondary filename component differs between audio and video on 3,780 speaking trials and follows different systematic patterns in the two modalities. Sequence ID, task and emotion labels agree. This supports a trial-level join. Independent subsecond synchronization remains unverified because common acquisition timestamps were unavailable and the sampled videos had no embedded audio.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Input preparation and the shape of one model input.}
+\label{tab:preprocessing}
+\begin{tabularx}{\linewidth}{@{}p{0.21\linewidth}L l@{}}
+\toprule
+Input & Processing & Shape \\
+\midrule
+EEG, both runs & Use the full 20-second trial. Apply a fourth-order zero-phase Butterworth filter at 0.5--45 Hz and resample 500 to 100 Hz. Retain source amplitude scale. Normalize with statistics from the training split. & $30\times 2{,}000$ \\
+Audio, both runs & Use the first 20 seconds of mono speech. Resample to 16 kHz and calculate 128 HTK log-mel bands. Use a 400-sample Hann window, FFT size 512, hop 320 and log-power floor $10^{-10}$. Right-pad to 1,024 frames. & $128\times 1{,}024$ \\
+Original-rate vision & Run OpenFace on the original video, then retain the first 20 seconds of 35 facial action unit (AU) features. The loader prepends three zero rows to 600 measured rows. & $603\times 35$ \\
+5 fps vision & Downsample the video to 5 fps before OpenFace and keep the same 20-second window and AU fields. The loader prepends 503 zero rows to 100 measured rows. & $603\times 35$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An AU is an OpenFace measure associated with a facial movement. The released loader expects 603 time rows, so both vision inputs have the same shape. The 5 fps condition changes both sampling cadence and the amount of padding. The paper specifies 5 fps OpenFace, 100 Hz EEG and 16 kHz mel audio, while the detailed windowing and padding here are documented reconstruction choices~\cite{zhou2026}.
+
+\subsection{Checks before full training}
+We verified shapes, labels, timestamps, AU fields and trial alignment. A five-emotion 5 fps pilot and short CUDA runs exercised fitting, checkpoint restore and scoring. Full 5 fps conversion and validation took about 2 h 24 min. We retained the original AU values in all flagged frames (22 at original rate and four at 5 fps).
+
+\clearpage
+\section{Architecture and training}
+EEG-MoCE first encodes each stream separately. An EEGNet-style encoder processes EEG, and convolutional encoders with temporal Transformers process mel audio and facial AUs. The model maps each representation to a Lorentz space with its own learnable curvature. The fusion module uses curvature-aware attention to combine the modalities, and a Lorentz classifier predicts the emotion~\cite{zhou2026,mocecode}. In simple terms, each stream gets its own representation before the model learns how much to use from each stream.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Shared training settings for the original-rate and 5 fps conditions.}
+\label{tab:settings}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}L@{}}
+\toprule
+Setting & Observed configuration \\
+\midrule
+Compute & DGX Spark, NVIDIA GB10, PyTorch 2.11.0+cu130, float64 \\
+Outer folds & Ten subject-disjoint folds with four or five test subjects in each \\
+Inner validation & Stratified sample-level split of 20\% of the fitting trials. Fitting subjects can appear in both training and validation. Test subjects are outside both. \\
+Fit & Seed 42 reset per fold, batch size 50, cross-entropy loss, learning rate 0.001 \\
+Checkpoint & 100-epoch ceiling, early-stopping patience 20, lowest validation loss selected \\
+Optimizer & One Adam optimizer. Weight decay 0.001 on 164 regular tensors and zero on three scalar curvature tensors. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The paper describes Adam and Riemannian Adam. In the released EAV model, the Riemannian Adam branch requires manifold-valued trainable tensors. Our checkpoint and parameter audit found zero such tensors among 167 trainable tensors, so only Adam was instantiated. Curvature warmup was ineffective in the released training behavior. The same implementation was used in both conditions.
+
+\figurefile{1.0}{validation_fold0.png}{Training and validation loss for fold 0, an example using the same held-out split in both conditions. The marked checkpoints were selected by the lowest validation loss. Held-out test labels were excluded from checkpoint selection.}{fig:validation}
+
+\clearpage
+\section{Training coverage and runtime}
+Both runs trained ten fresh models from random initialization, one per outer fold. All 20 selected checkpoints restored exactly. Every run produced the expected held-out outputs, and no trials were excluded or full training attempts repeated.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Full training coverage and observed elapsed time on the Spark.}
+\label{tab:runtime}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Condition & Folds & Total epochs & Epochs per fold & Fold time, summed \\
+\midrule
+Original rate & 10/10 & 738 & 72--90 & 6 h 56 min \\
+5 fps & 10/10 & 721 & 72--73 & 9 h 24 min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original-rate run completed 72 epochs in nine folds and 90 in one. The 5 fps run completed 72 epochs in nine folds and 73 in one. Across both conditions, we completed 1,459 full-training epochs. Both conditions reserved up to 7.67 GiB of CUDA memory. Fold time includes loading, fitting and held-out evaluation, with 5 fps conversion timed separately. Host conditions differed between runs, so the runtime gap cannot be attributed to the vision setting alone. Appendix~\ref{app:folds} lists every fold's duration and selected epoch.
+
+\figurefile{0.98}{training_by_fold.png}{Training coverage and runtime per outer fold. White marks show the epoch that supplied the restored checkpoint. Training often continued beyond the selected epoch while the early-stopping rule monitored validation loss.}{fig:training}
+
+\clearpage
+\section{Evaluation and main results}
+\subsection{How the scores were calculated}
+Balanced accuracy averages class recall, which measures the fraction of each true emotion that was identified correctly. Macro-F1 averages each class's F1, which combines precision and recall. Both metrics give the same weight to each of the five emotions. We calculate them separately for each held-out subject, then report the mean and sample standard deviation across all 42 subjects. Pooled fold scores use one confusion matrix per fold and are shown separately in Figure~\ref{fig:foldscores}.
+
+The runs saved two predictions for every held-out trial. The first uses the selected model before adaptation. The second uses statistics refitted with all unlabeled inputs from that test subject. This is transductive test-time adaptation, so the post-adaptation scores apply when those inputs are available for refitting. Test labels were used for scoring. CPU audits independently checked trial keys, held-out subjects, labels, finite logits, checkpoint integrity and metrics for all ten folds in each condition.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Held-out results as subject mean $\pm$ sample standard deviation, in percent.}
+\label{tab:results}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Condition & Stage & Balanced accuracy & Macro-F1 \\
+\midrule
+Original rate & Before adaptation & $53.02\pm16.28$ & $47.09\pm18.94$ \\
+Original rate & After adaptation & $\mathbf{77.57\pm9.50}$ & $\mathbf{77.06\pm9.69}$ \\
+5 fps & Before adaptation & $52.98\pm14.82$ & $45.80\pm17.52$ \\
+5 fps & After adaptation & $\mathbf{76.67\pm9.77}$ & $\mathbf{75.87\pm10.42}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figurefile{1.0}{adaptation_metrics.png}{Balanced accuracy and macro-F1 before and after adaptation. Bars show the mean across 42 subjects and error bars show the sample standard deviation. Both conditions have higher scores after the unlabeled refit.}{fig:adaptation}
+
+\clearpage
+\section{Where the results differ}
+After adaptation, the average 5 fps score was lower by \textbf{0.90 percentage points in balanced accuracy} and \textbf{1.19 points in macro-F1} relative to original-rate vision. Before adaptation, the respective changes were $-0.05$ and $-1.29$ points. These differences are paired across the same subjects and folds. Figure~\ref{fig:paired} shows that the direction and size of the difference vary across subjects.
+
+\IfFileExists{figures/paired_subject_deltas.png}{%
+\figurefile{1.0}{paired_subject_deltas.png}{Post-adaptation 5 fps score minus original-rate score for each subject. Points below zero indicate a lower score with 5 fps. Each panel ranks subjects separately. The dashed line shows the paired mean.}{fig:paired}}{}
+
+\figurefile{1.0}{post_adaptation_fold_scores.png}{Held-out post-adaptation performance by outer fold, recomputed by pooling the trials within each fold. The two curves are paired by split. The main results in Table~\ref{tab:results} instead give equal weight to each subject.}{fig:foldscores}
+
+\clearpage
+\subsection{Which emotions were confused?}
+Figure~\ref{fig:confusion} shows the post-adaptation predictions for all 4,200 trials in each condition. Rows are true emotions, columns are predicted emotions, and the diagonal shows correct recognition for each class. Calmness was the hardest class for both models, with recall of 62.38\% at the original rate and 62.74\% at 5 fps. This class was often predicted as neutral or sadness.
+
+\figurefile{1.0}{post_adaptation_confusion.png}{Post-adaptation confusion matrices. Each row is normalized to 100\% over 840 trials of that true class. Darker diagonal cells indicate better recall.}{fig:confusion}
+
+\subsection{Does the test-time model copy policy matter?}
+Our runner made a fresh copy of the restored checkpoint for each held-out subject. The released entrypoint creates one copy per fold and carries it through the test domains. We compared these two policies using the ten original-rate checkpoints. The fresh-copy evaluation exactly reproduced the saved classes, and carrying the copy through the subject loop changed zero predictions on 4,200 trials. Post-adaptation logits also matched exactly. The evaluation isolates the copy policy for those checkpoints.
+
+\clearpage
+\section{Comparison with the published EAV baselines}
+Table~\ref{tab:paper} includes the published Table~4 competitors and both project runs. The paper reports the metric definitions and the subject-grouped ten-fold design. Its Table~4 averaging and dispersion units remain unconfirmed. The project rows report post-adaptation subject-level means and sample standard deviations. The published competitors serve as context for the project's paired vision comparison.
+
+\begin{table}[H]
+\centering
+\small
+\caption{EAV scores reported by the paper and measured in this project, in percent.}
+\label{tab:paper}
+\begin{tabularx}{\linewidth}{@{}llLr@{}}
+\toprule
+Source & Method & \raggedleft Balanced accuracy & Macro-F1 \\
+\midrule
+Paper & MM-DFN & \hfill $51.13\pm6.81$ & $50.17\pm6.95$ \\
+Paper & CTMWA & \hfill $52.86\pm5.63$ & $49.92\pm6.33$ \\
+Paper & AGF-IB & \hfill $54.59\pm12.45$ & $54.20\pm14.63$ \\
+Paper & LMF & \hfill $56.80\pm14.16$ & $53.83\pm14.27$ \\
+Paper & CMERC & \hfill $58.57\pm11.95$ & $56.55\pm15.03$ \\
+Paper & MMML & \hfill $59.60\pm11.83$ & $56.55\pm14.31$ \\
+Paper & Hyper-MML & \hfill $60.76\pm12.15$ & $57.76\pm13.89$ \\
+Paper & GA2MIF & \hfill $61.10\pm12.51$ & $58.46\pm14.63$ \\
+Paper & HEEGNet & \hfill $61.74\pm8.33$ & $60.48\pm8.24$ \\
+Paper & EEG-MoCE (Ours) & \hfill $\mathbf{75.88\pm8.31}$ & $\mathbf{75.47\pm8.66}$ \\
+\midrule
+Project & EEG-MoCE original rate & \hfill $77.57\pm9.50$ & $77.06\pm9.69$ \\
+Project & EEG-MoCE 5 fps & \hfill $76.67\pm9.77$ & $75.87\pm10.42$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Limits of the comparison}
+\begin{itemize}
+\item \textbf{Data and preprocessing.} The paper specifies 42 participants, 100 multimodal trials per participant and 5 fps OpenFace. Its exact trial IDs, mel window settings, sampling stage and AU padding are unconfirmed. We document our settings so they can be repeated.
+\item \textbf{Optimization and experimental setup.} The paper describes Adam plus Riemannian Adam on RTX 4090. Our GB10 runs use the released architecture and its observed Adam-only parameter groups. We reset the seed for each fold and use the released sample-level inner validation. The actual Table~4 run configuration remains unavailable.
+\item \textbf{Evaluation.} Our post-adaptation scores use unlabeled subject inputs and subject-level aggregation. The paper's exact aggregation unit remains unresolved. Numerical proximity is evidence of a similar score range under our protocol, with no verified direct performance advantage over the paper.
+\end{itemize}
+
+\section{Conclusion}
+The documented EAV implementation completed full ten-fold training and evaluation in both conditions. The 5 fps condition achieved 76.67\% balanced accuracy and 75.87\% macro-F1, close to the published EAV numbers. On the same held-out participants, it scored slightly lower than the original-rate condition. The remaining requirement for an exact Table~4 reproduction is an author-confirmed trial manifest, preprocessing configuration, optimizer mapping and evaluation rule.
+
+\clearpage
+\appendix
+\section{Fold-level training records}
+\label{app:folds}
+The selected epoch is one-based. Minutes sum the observed time for loading, fitting and held-out evaluation. Each fold completed one attempt in each run.
+
+\begin{table}[H]
+\centering\small
+\caption{Completed epochs, selected checkpoint epochs and elapsed times.}
+\label{tab:folds}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Original rate} & \multicolumn{3}{c}{5 fps} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Fold & Epochs & Selected & Minutes & Epochs & Selected & Minutes \\
+\midrule
+0 & 72 & 10 & 39.07 & 72 & 39 & 41.31 \\
+1 & 72 & 26 & 39.43 & 72 & 26 & 38.59 \\
+2 & 72 & 28 & 41.62 & 72 & 50 & 65.46 \\
+3 & 72 & 20 & 43.78 & 72 & 24 & 39.82 \\
+4 & 72 & 38 & 41.50 & 73 & 53 & 37.14 \\
+5 & 72 & 19 & 40.31 & 72 & 25 & 96.89 \\
+6 & 90 & 70 & 50.11 & 72 & 10 & 51.86 \\
+7 & 72 & 27 & 40.08 & 72 & 32 & 37.53 \\
+8 & 72 & 20 & 40.01 & 72 & 19 & 101.79 \\
+9 & 72 & 31 & 40.13 & 72 & 26 & 53.62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility records}
+The upstream source commit is \path{abf2a7ebc82ca0b86cced7914706865262e0ac42}. The project workspace contains the versioned trial and split manifests, conversion configuration, run provenance, logs, checkpoints and saved predictions. The full training appendix in the workspace indexes all 20 folds. The figure-generation script reads the audited predictions and summaries. The following paths are relative to the project root.
+
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}L@{}}
+\toprule
+Artifact & Workspace location \\
+\midrule
+Trial and split manifests & \path{reports/audit/released_code_full_v1/} \\
+Original-rate run & \path{experiments/eav_reproduction/released_code_baseline_v1/} \\
+5 fps run & \path{experiments/eav_reproduction/controlled_5fps_full_v1/} \\
+Paired audit & \path{reports/audit/controlled_5fps_full_v1_monitor/} \\
+Report, code and figures & \path{analyses/eav_paper_protocol/} \\
+\bottomrule
+\end{tabularx}
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{zhou2026} R. Zhou, S. Li, G. Huang, X. Zhou, Q. Zhao, M. Kawanabe, Y. Ding, and C. Guan.
+EEG-Based Multimodal Learning via Hyperbolic Mixture-of-Curvature Experts.
+\textit{Proceedings of the 43rd International Conference on Machine Learning}, PMLR 306, 2026.
+\href{https://proceedings.mlr.press/v306/zhou26w.html}{Publication and appendices}.
+\bibitem{lee2024} M.-H. Lee et al.
+EAV: EEG-Audio-Video Dataset for Emotion Recognition in Conversational Contexts.
+\textit{Scientific Data}, 11, 1026, 2024.
+\href{https://doi.org/10.1038/s41597-024-03838-4}{Dataset paper}.
+\bibitem{eavv3} EAV dataset, version 3. Zenodo.
+\href{https://doi.org/10.5281/zenodo.13799131}{DOI 10.5281/zenodo.13799131}.
+\bibitem{mocecode} EEG-MoCE authors.
+\href{https://github.com/zhourunhe/EEG-MoCE/tree/abf2a7ebc82ca0b86cced7914706865262e0ac42}{Released PyTorch implementation at the audited commit}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

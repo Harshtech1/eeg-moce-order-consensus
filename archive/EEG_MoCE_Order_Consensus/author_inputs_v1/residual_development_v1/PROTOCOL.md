@@ -1,0 +1,7 @@
+# Residual development runs
+
+The four seed-42 arms use the original pilot's 30 fitting and seven development subjects. Participants 10, 20, 24, 34 and 42 are excluded. Each model starts from the same seeded B0 initialization and its residual begins at zero. Inputs, training-only EEG normalization, optimizer, 100-epoch cap, validation-loss early stopping and adaptation match the archived B0 pilot. No outer-fold scores enter the comparison.
+
+Each seed's RESULTS.md reports unweighted subject-mean macro-F1. Its paired.csv records all seven participants' pre-adaptation scores and paired differences in percentage points. The primary geometry comparisons are R2−R1 and R3−R1. The R0 and B0 comparisons test the practical value of adding a residual at all. R1 uses input-dependent flat attention with learned residual scales; its affinity function has a fixed formula.
+
+Before seeing any residual results, we selected a practical replication screen. If either geometry arm exceeds the seed-42 means of B0, R0 and R1, repeat B0 and the four matched arms at seeds 43 and 44 on exactly the same participant assignment. Keeping the full matched block avoids selecting each seed's most favorable control. Estimate the differences across participants, and interpret repeated seeds on the same people as training variability. Seven previously used validation participants are insufficient for an independent generalization claim. Full ten-fold residual training requires a separate decision.

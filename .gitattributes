@@ -1,0 +1,4 @@
+# The baseline snapshot is checked byte for byte on Linux, including files with CRLF.
+upstream/EEG-MoCE/** -text
+*.xlsx binary
+*.png binary

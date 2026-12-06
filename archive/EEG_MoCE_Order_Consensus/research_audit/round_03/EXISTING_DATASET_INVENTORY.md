@@ -1,0 +1,7 @@
+# Recovered local resources
+
+All paths below are relative to EEG-MoCE. Under data/raw/EAV/EAV, each subject1 through subject42 has the EEG MAT pair and 200 raw videos. There are 8,400 MP4s and 4,200 WAVs. The 100 even-index speaking positions per participant agree with the sorted WAVs and corresponding named MP4s. These checks establish speaking coverage and identity. No media decode of every MP4 was performed.
+
+Both data/processed/EAV/released_code_full_v1 and controlled_5fps_v1 exist. The full archive audit read 4,200 historical per-trial numeric files, checked their hashes and EEG/audio arrays against the 42 subject dictionaries of each modality in released_code_full_v1, and checked 8,400 paired AU export hashes. In addition all 4,200 full speaking CSVs in data/interim/EAV/released_code_full_v1 matched their extraction receipts. Only the full CSVs are reused as primary inputs. The new sibling directory EEG_MoCE_Order_Consensus/author_inputs_v1/Video contains links in the author naming scheme. It depends on the original storage location.
+
+The source manifest SHA256 is 7c94bbcd277c90923d46d5a64901564a78f8957b611f965dab680dfa2b599aea. The exact corpus for duplicating the author's all-clip OpenFace directory includes another 4,200 listening clips. The training loader ignores those trial IDs. [Audit output](input_check.log) · [Checkpoint and split audit](BASELINE_CHECKPOINT_INVENTORY.md)

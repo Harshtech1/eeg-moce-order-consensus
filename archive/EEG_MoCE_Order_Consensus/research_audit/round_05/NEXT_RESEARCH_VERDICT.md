@@ -1,0 +1,5 @@
+# Research verdict
+
+Retire the two-layer Order Consensus replacement as the primary candidate. On the chosen trained checkpoints the bank reached its theoretical rank bound, the response concentrated in very few effective dimensions, and trial-specific modality vectors became nearly parallel. Consensus was active and differentiable on the measured inputs. Its placement of mass rarely changed the predicted class when switched at a fixed checkpoint. These observations support a baseline-preserving experiment; they do not identify a unique cause of the training failure.
+
+The next research comparison, subject to separate GPU authorization, is the one-layer residual control R0 and flat R1 against the grouped B0 pilot, then the matched R2/R3 tests of curved scoring. The strongest mathematical candidate is R3, while the simplest empirical alternative is a small flat residual. Choose between them by fitting-side evidence. The authorized ten-fold B0 reference is independent of that decision. Its scored outer predictions must remain outside development. [CPU measurements](probe.json) · [Controlled experiment plan](MATCHED_CONTROL_PLAN.md)

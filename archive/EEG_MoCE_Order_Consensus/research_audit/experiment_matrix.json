@@ -1,0 +1,171 @@
+{
+  "purpose": "Design manifest; runners do not ingest this file",
+  "upstream_commit": "abf2a7ebc82ca0b86cced7914706865262e0ac42",
+  "historical_match": {
+    "vision": "5fps",
+    "split_source": "reports/audit/released_code_full_v1/outer_folds.json",
+    "inner_split": "stratified trials, 20%, split seed 42",
+    "eeg_moments": "inner train plus validation",
+    "init_seeds": [
+      42
+    ],
+    "epochs_max": 100,
+    "minimum_epochs_argument": 70,
+    "patience": 20,
+    "checkpoint": "minimum validation cross-entropy",
+    "batch_size": 50,
+    "domains_per_batch": 5,
+    "learning_rate": 0.001,
+    "normal_weight_decay": 0.001,
+    "curvature_weight_decay": 0,
+    "dtype": "float64",
+    "dropout": 0.25,
+    "curvature_init": 0.5,
+    "curvature_lr_scale": 1,
+    "curvature_prior_init": 0.3
+  },
+  "planned_final": {
+    "init_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "split_seed": 42,
+    "selection": "nested source-subject validation, normalization fitted only on inner training inputs, same procedure in all arms, lock before outer evaluation",
+    "primary": "subject mean of five-class macro-F1 after unlabeled refit",
+    "secondary": "subject mean balanced accuracy after refit",
+    "inductive": "separately report pre-refit subject macro-F1 and balanced accuracy",
+    "uncertainty": "paired by subject, fold and seed; report fold and seed dispersion separately",
+    "gpu_runs_executed_in_audit": 0
+  },
+  "arms": [
+    {
+      "id": "B0",
+      "status": "existing",
+      "runner": "scripts/run_geometry_eav.py",
+      "mode": "upstream",
+      "replace": "none",
+      "trainable_parameters_cpu": 186702
+    },
+    {
+      "id": "B1",
+      "status": "existing",
+      "runner": "scripts/run_geometry_eav.py",
+      "mode": "euclidean",
+      "replace": "first",
+      "trainable_parameters_cpu": 186702
+    },
+    {
+      "id": "B2",
+      "status": "existing",
+      "runner": "scripts/run_geometry_eav.py",
+      "mode": "hyperbolic",
+      "replace": "first",
+      "trainable_parameters_cpu": 186702
+    },
+    {
+      "id": "B3",
+      "status": "existing",
+      "runner": "scripts/run_geometry_eav.py",
+      "mode": "static",
+      "replace": "first",
+      "trainable_parameters_cpu": 186706
+    },
+    {
+      "id": "B4",
+      "status": "existing",
+      "runner": "scripts/run_geometry_eav.py",
+      "mode": "adaptive",
+      "replace": "first",
+      "trainable_parameters_cpu": 186710
+    },
+    {
+      "id": "B5",
+      "status": "existing",
+      "runner": "scripts/run_interaction_eav.py",
+      "mode": "order_consensus",
+      "replace": "both",
+      "trainable_parameters_cpu": 95627
+    },
+    {
+      "id": "B6",
+      "status": "existing",
+      "runner": "scripts/run_interaction_eav.py",
+      "mode": "matched_mass",
+      "replace": "both",
+      "trainable_parameters_cpu": 95627
+    },
+    {
+      "id": "B7",
+      "status": "existing",
+      "runner": "scripts/run_interaction_eav.py",
+      "mode": "query_skip",
+      "replace": "both",
+      "trainable_parameters_cpu": 95635
+    },
+    {
+      "id": "P1",
+      "status": "specification_only",
+      "replace": "both",
+      "columns": [
+        "psi(e)"
+      ],
+      "residual": false,
+      "heads": 4,
+      "native_widths": [
+        128,
+        64
+      ],
+      "design_parameter_budget": 64843
+    },
+    {
+      "id": "P2",
+      "status": "specification_only",
+      "replace": "both",
+      "columns": [
+        "psi(h)"
+      ],
+      "residual": false,
+      "heads": 4,
+      "native_widths": [
+        128,
+        64
+      ],
+      "design_parameter_budget": 64843
+    },
+    {
+      "id": "P3",
+      "status": "specification_only",
+      "replace": "both",
+      "columns": [
+        "psi(e)",
+        "psi(h-e)"
+      ],
+      "residual": false,
+      "heads": 4,
+      "native_widths": [
+        128,
+        64
+      ],
+      "design_parameter_budget": 64843
+    },
+    {
+      "id": "P4",
+      "status": "specification_only",
+      "replace": "both",
+      "columns": [
+        "psi(e)",
+        "psi(h-e)"
+      ],
+      "residual": true,
+      "heads": 4,
+      "native_widths": [
+        128,
+        64
+      ],
+      "design_parameter_budget": 64843
+    }
+  ]
+}

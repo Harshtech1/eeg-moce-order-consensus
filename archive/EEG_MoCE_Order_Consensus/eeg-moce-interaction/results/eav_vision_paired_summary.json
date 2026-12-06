@@ -1,0 +1,59 @@
+{
+  "label": "5 fps controlled protocol alternative",
+  "original": {
+    "pre": {
+      "balanced_accuracy": {
+        "mean": 0.5302380952380953,
+        "sample_sd": 0.1628329698627774
+      },
+      "macro_f1": {
+        "mean": 0.4708781463440179,
+        "sample_sd": 0.18942579502879356
+      }
+    },
+    "post": {
+      "balanced_accuracy": {
+        "mean": 0.7757142857142857,
+        "sample_sd": 0.09500045846212499
+      },
+      "macro_f1": {
+        "mean": 0.7706064033304412,
+        "sample_sd": 0.09689522863375086
+      }
+    }
+  },
+  "fps5": {
+    "pre": {
+      "balanced_accuracy": {
+        "mean": 0.5297619047619048,
+        "sample_sd": 0.1482168499561286
+      },
+      "macro_f1": {
+        "mean": 0.45802706368095136,
+        "sample_sd": 0.17519733011083838
+      }
+    },
+    "post": {
+      "balanced_accuracy": {
+        "mean": 0.7666666666666667,
+        "sample_sd": 0.09772202155059502
+      },
+      "macro_f1": {
+        "mean": 0.7586775740568578,
+        "sample_sd": 0.10420799067501949
+      }
+    }
+  },
+  "mean_paired_delta": {
+    "pre": {
+      "balanced_accuracy": -0.0004761904761904733,
+      "macro_f1": -0.012851082663066562
+    },
+    "post": {
+      "balanced_accuracy": -0.00904761904761904,
+      "macro_f1": -0.011928829273583404
+    }
+  },
+  "unique_trials": 4200,
+  "subjects": 42
+}

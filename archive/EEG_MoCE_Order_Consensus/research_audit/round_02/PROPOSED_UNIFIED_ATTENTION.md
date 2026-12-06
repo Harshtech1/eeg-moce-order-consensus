@@ -1,0 +1,3 @@
+# Unified attention decision
+
+The only candidate retained is the directional flat/curved discrepancy rule. Its strengthened peer-specific scoring uses both discrepancies before normalization. Keep the original two-column read as an ablation to distinguish feature shrinkage from rerouting. The existing CPU oracle checks the original read's geometry; the peer-specific score still needs a gradient check, a flat limit, a matched flat nonlinearity and an example where it changes the relative peer weights. Proceed only if these pass and corrupted-sensor tests show a reproducible advantage on training-side data. [Equations and controls](MATHEMATICAL_CANDIDATES.md)

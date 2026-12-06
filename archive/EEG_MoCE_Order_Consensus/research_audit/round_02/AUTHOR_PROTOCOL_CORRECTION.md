@@ -1,0 +1,3 @@
+# Primary visual protocol · 3 December 2026
+
+Runhe Zhou confirmed that “5 AU fps” was a typo. Use native OpenFace AU rows and the release loader's final 603 frames. The previous native-rate export took only the first 20 seconds; in this corpus that selected 600 rows. Reusing that file would still supply three zero rows and omit the end of each clip. The verified interim full CSVs resolve this without another extraction. Use author EEG and audio together with those full CSVs for the next baseline. Leave the historical 5 fps condition as a temporal-resolution ablation. [Full dated correction and scores](../round_03/METHODOLOGICAL_CORRECTION.md) · [Verification](../round_03/PREPROCESSING_EQUIVALENCE.md)

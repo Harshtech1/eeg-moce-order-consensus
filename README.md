@@ -1,8 +1,10 @@
-# EEG-MoCE Order Consensus
+# EEG-MoCE reproduction and Order Consensus
 
 A research handoff for testing multimodal emotion recognition on EAV. The classifier uses EEG, audio and facial action units. The proposed Order Consensus module replaces the two cross-modal attention layers in Runhe Zhou and colleagues’ EEG-MoCE. It moves extra attention toward latent states when both orders of the other two modalities agree on the direction of the update.
 
-**For a first review**, open [the novelty implementation](novelty/order_consensus_attention.py), then run the synthetic GPU test below. It exercises the full model with invented signals and requires no dataset. The real-data experiment and the paper reproduction use different input protocols.
+**For a first review**, compare the [authors’ baseline network](upstream/EEG-MoCE/nets/HMultimodalNet.py) with [our Order Consensus implementation](novelty/order_consensus_attention.py), then run the synthetic GPU test below. It exercises the full model with invented signals and requires no dataset. The real-data experiment and the paper reproduction use different input protocols.
+
+**Full project:** [Source and experiment guide](docs/PROJECT.md) · [Original reproduction pipeline](archive/EEG-MoCE/) · [Research experiments and diagnostics](archive/EEG_MoCE_Order_Consensus/) · [Results workbook with charts](results/EAV_results.xlsx).
 
 | Question | Model / inputs | Post-adaptation balanced accuracy | Post-adaptation macro-F1 |
 |---|---|---:|---:|
@@ -20,9 +22,6 @@ Start in the folder containing this README. Use Git, Python 3.11 with venv suppo
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-mkdir -p vendor
-git clone https://github.com/zhourunhe/EEG-MoCE.git vendor/EEG-MoCE
-git -C vendor/EEG-MoCE checkout --detach abf2a7ebc82ca0b86cced7914706865262e0ac42
 # Example for a Linux machine supporting the corresponding CUDA 13.0 wheels:
 python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu130
 python -m pip install -r requirements.txt
@@ -85,6 +84,6 @@ The pilot accepts `upstream`, `order_consensus`, `matched_mass` and `R0`–`R3`.
 
 ## Attribution and sharing
 
-EEG-MoCE: Runhe Zhou et al., [ICML 2026 paper](https://proceedings.mlr.press/v306/zhou26w.html) and [original repository](https://github.com/zhourunhe/EEG-MoCE). The upstream implementation is fetched separately and carries the [CBCR non-commercial license](licenses/UPSTREAM-CBCR.txt). EAV: Lee et al., [dataset publication](https://doi.org/10.1038/s41597-024-03838-4) and [official v3 access page](https://doi.org/10.5281/zenodo.13799131). OpenFace and its model files are obtained separately under their applicable terms.
+EEG-MoCE: Runhe Zhou et al., [ICML 2026 paper](https://proceedings.mlr.press/v306/zhou26w.html) and [original repository](https://github.com/zhourunhe/EEG-MoCE). The bundled baseline is the tracked upstream tree at commit `abf2a7ebc82ca0b86cced7914706865262e0ac42`, with the [CBCR non-commercial license](licenses/UPSTREAM-CBCR.txt). EAV: Lee et al., [dataset publication](https://doi.org/10.1038/s41597-024-03838-4) and [official v3 access page](https://doi.org/10.5281/zenodo.13799131). OpenFace and its model files are obtained separately under their applicable terms.
 
-Upload the contents of **this release folder** to GitHub. The researcher obtains EAV and any privately supplied author utilities through their authorized channels. Participant data, derived features, trained checkpoints, trial-level results, local environments and private correspondence are excluded from the distribution. The Excel briefing is a separate presentation artifact.
+Researchers obtain EAV and the separately supplied native preprocessing utilities through their authorized channels. The public workbook contains aggregate results. Keep participant data, derived features, trained checkpoints, trial-level results, local environments and private correspondence in the authorized research workspace.

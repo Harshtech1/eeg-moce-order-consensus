@@ -1,0 +1,5 @@
+# Environment and dependency resolution
+
+Use the sibling upstream checkout at EEG-MoCE/EEG-MoCE, origin https://github.com/zhourunhe/EEG-MoCE.git, HEAD abf2a7ebc82ca0b86cced7914706865262e0ac42. Tracked files are clean. Set EEG_MOCE_UPSTREAM to its absolute path for the CPU tests. The new pilot and replay resolve it relative to the workspace. The original source, checkpoints and data require no restoration.
+
+Training venv Python 3.11.15 imports torch 2.11.0+cu130. Host inventory found one NVIDIA GB10, driver 595.99.02 advertising CUDA 13.2, 20 available logical CPUs and 121 GiB RAM. Inventory verifies hardware visibility. The archived jobs used this GPU family and torch build. Fresh CUDA execution remains approval-gated. The training venv lacks librosa and soxr. Existing pilot venv has the desired SciPy version but a different NumPy. The exact author preprocessing environment is the first installation needed. Paths and full commands including integrity checks, author preprocessing, CPU tests and the isolated pilot appear in the [execution guide](../round_03/EXACT_RUN_COMMANDS.md).

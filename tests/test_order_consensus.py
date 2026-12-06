@@ -1,7 +1,6 @@
 """CPU tests for signed two-order state routing and its EAV host integration."""
 import copy
 import io
-import os
 from pathlib import Path
 import sys
 import unittest
@@ -9,7 +8,10 @@ import unittest
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = Path(os.environ.get("EEG_MOCE_UPSTREAM", ROOT / "vendor/EEG-MoCE"))
+sys.path.insert(0, str(ROOT))
+from training.host import checkout
+
+UPSTREAM = checkout()
 sys.path[:0] = [str(ROOT / "novelty"), str(UPSTREAM)]
 from order_consensus_attention import install_interaction_attention, path_attention
 

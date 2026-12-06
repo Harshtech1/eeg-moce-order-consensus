@@ -4,6 +4,8 @@
 
 Start from your authorized extracted EAV v3 release. The raw directory must contain `subject1` through `subject42`, each with `EEG/`, `Audio/` and `Video/`. Install FFmpeg with libx264 and the [OpenFace FeatureExtraction executable](https://github.com/TadasBaltrusaitis/OpenFace) with AU models on the workstation. The historical build used OpenFace commit `3d4b5cf8d96138be42bed229447f36cbb09a5a29` and FFmpeg 6.1.1. Make FFmpeg discoverable on PATH and configure the OpenFace shared libraries for your installation.
 
+On the original ARM64 workstation we used [this small CMake patch](../preprocessing/openface-aarch64.patch) to enable SSE compiler flags only on x86. If building the pinned OpenFace version with GCC on ARM64, apply it in the OpenFace checkout before configuring CMake.
+
 Run these commands from the release root. Use a separate preprocessing environment because the recorded SciPy version differs from the version used by the training model.
 
 ```bash

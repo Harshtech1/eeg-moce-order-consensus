@@ -1,0 +1,5 @@
+# OpenFace provenance
+
+Author pin 3d4b5cf8 resolves locally to 3d4b5cf8d96138be42bed229447f36cbb09a5a29 in EEG-MoCE/tools/OpenFace. The tracked CMakeLists.txt difference restricts GNU SSE flags to x86 CPUs so the build can run on aarch64. build/bin contains FeatureExtraction, model and AU_predictors. Executable SHA256 722192069523a6ec46afef7e93db6e1db9dc730f3b2f20b3fd370be2eaff8dc7 matches the conversion config. Original author binary and model-file digests were not supplied.
+
+Both commands request -aus. The author adds -of and -q. Our interim CSVs include the header consumed by the release, frame IDs, timestamps, detection success and confidence. SHA256 verification covers all 4,200 reused files. Model-file byte identity across machines and a fresh independent extraction are unverified. Full native inputs are practical today through the speaking-only link view. Rerunning 8,400 videos would answer a different question about reproducing the entire preprocessing directory. [Input comparison](PREPROCESSING_EQUIVALENCE.md)

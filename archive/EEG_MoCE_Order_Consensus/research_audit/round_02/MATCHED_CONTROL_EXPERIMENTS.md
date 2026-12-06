@@ -1,0 +1,5 @@
+# Smallest test of consensus
+
+At a fixed checkpoint, write f and g for centered ordered interactions and b for one-step state mass. Both arms remove the same feasible total T=min(sum gains, sum min(b,losses)) at identical p,A,B. Consensus deposits only into states with unanimous positive effects; matched mass uses the signed arithmetic mean with T as a cap. Comparing independently trained endpoints tests the learning rule plus its effect on fitted representations. A same-checkpoint intervention tests the immediate effect of the placement rule. Distinguish those two estimands.
+
+Pilot both at 95,627 trainable parameters, same initialization seed, grouped subject manifest, optimizer, budget, adaptation and class convention. Compare participant-wise pre-adaptation macro-F1, BA, post-adaptation metrics, activation frequency and total variation moved by layer. A null population effect is plausible even if routes change. Screen for query retention using one-step and query-skip. Strong conventional attention needs a matched-capacity arm before attributing a gain versus B0 to the operator. [Run and freeze criteria](../round_03/CONTROLLED_EXPERIMENT_PLAN.md)

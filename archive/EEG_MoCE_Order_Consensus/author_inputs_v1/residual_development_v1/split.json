@@ -1,0 +1,60 @@
+{
+  "seed": 42,
+  "mode_order": [
+    "upstream",
+    "matched_mass",
+    "order_consensus"
+  ],
+  "train": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15,
+    18,
+    19,
+    21,
+    22,
+    23,
+    26,
+    27,
+    29,
+    30,
+    31,
+    32,
+    33,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+  ],
+  "validation": [
+    3,
+    4,
+    16,
+    17,
+    25,
+    28,
+    35
+  ],
+  "outer_excluded": [
+    10,
+    20,
+    24,
+    34,
+    42
+  ],
+  "primary": "paired subject mean pre-adaptation macro-F1",
+  "evaluation": "post-adaptation uses the participant's complete unlabeled batch",
+  "selection": "Examine paired effects, consistency across subjects and the same-checkpoint routing swap. A single seed is exploratory.",
+  "next": "Repeat shortlisted arms across development seeds if the paired effect warrants it. Freeze the architecture before outer evaluation."
+}

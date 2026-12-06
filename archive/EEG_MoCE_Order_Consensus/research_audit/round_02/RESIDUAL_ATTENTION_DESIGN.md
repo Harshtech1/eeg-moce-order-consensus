@@ -1,0 +1,5 @@
+# Preserving a query
+
+In flat space use x′=x+Δ. On a Lorentz manifold anchor the update at X using X′=Exp_X(t Log_X Y), with t=ρ/sqrt(1+d(X,Y)²/r²), 0≤ρ≤1. Distance moved is t d≤r. If Δ=0, Y=X, or no valid peers remain, the output equals its anchor at native width. For finite gradients near coincidence evaluate sinh(z)/z and the log-map coefficient with their Taylor limits; avoid divisions by zero even on masked branches. Direct addition of spacetime coordinates is invalid. Width reduction and later normalization can still discard information. Match those operations across conditions.
+
+Test identity at zero, finite differences near coincidence, peer exchange, positive time coordinate and |〈X′,X′〉L+r²|, fresh-state reload and unlabeled refit. Existing CPU equation tests cover a bounded update on encoder outputs. They do not qualify a trainable residual model. Compare the same parameter-free anchor on the one-step and flat peer reads, the existing probability-level query_skip, and the curved rule. A shared residual gain without an incremental curved advantage supports query retention. [Original residual specification](../PROPOSED_ATTENTION.md)
