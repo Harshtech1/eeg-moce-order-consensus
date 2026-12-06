@@ -1,0 +1,8 @@
+# Install a CUDA-enabled build of torch first (see README).
+numpy==1.26.4
+pandas==3.0.5
+scipy==1.11.4
+scikit-learn==1.6.1
+geoopt==0.5.1
+einops==0.8.2
+PyYAML==6.0.3

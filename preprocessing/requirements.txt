@@ -1,0 +1,4 @@
+# Historical EEG/audio conversion environment. Separate from the training environment.
+numpy==1.26.0
+scipy==1.15.3
+pandas==3.0.2
